@@ -1,16 +1,21 @@
 name: 2 Kanal Otomatik Shorts
 
 on:
-  workflow_dispatch:
   schedule:
-    - cron: '0 10,17 * * *'
+    # ABD Sabah (TR 16:00), ABD Öğle (TR 21:00), ABD Akşam (TR 03:00)
+    - cron: '0 0,13,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   uretim:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        kanal: ["1", "2"]
+        kanal: [1, 2]
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
@@ -22,16 +27,28 @@ jobs:
 
       - name: FFmpeg ve kütüphaneleri yükle
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install google-genai edge-tts google-api-python-client google-auth-oauthlib requests
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install google-genai edge-tts requests google-api-python-client google-auth-oauthlib
 
       - name: Videoyu üret ve YouTube'a yükle
         env:
-          HEDEF_KANAL: ${{ matrix.kanal }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT1_REFRESH_TOKEN: ${{ secrets.YT1_REFRESH_TOKEN }}
           YT2_REFRESH_TOKEN: ${{ secrets.YT2_REFRESH_TOKEN }}
+          HEDEF_KANAL: ${{ matrix.kanal }}
         run: python main.py
+
+      - name: 60 gün uyku kuralını sıfırla
+        if: matrix.kanal == 1
+        run: |
+          date -u > son_calisma.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add son_calisma.txt
+          git commit -m "Otomatik nabiz guncellemesi" || exit 0
+          git push
+
+# YML_BITTI
