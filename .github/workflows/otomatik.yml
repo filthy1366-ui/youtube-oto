@@ -1,0 +1,37 @@
+name: 2 Kanal Otomatik Shorts
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 10,17 * * *'
+
+jobs:
+  uretim:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        kanal: ["1", "2"]
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: FFmpeg ve kütüphaneleri yükle
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install google-genai edge-tts google-api-python-client google-auth-oauthlib requests
+
+      - name: Videoyu üret ve YouTube'a yükle
+        env:
+          HEDEF_KANAL: ${{ matrix.kanal }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT1_REFRESH_TOKEN: ${{ secrets.YT1_REFRESH_TOKEN }}
+          YT2_REFRESH_TOKEN: ${{ secrets.YT2_REFRESH_TOKEN }}
+        run: python main.py
