@@ -19,13 +19,13 @@ client = genai.Client(api_key=GEMINI_KEY)
 
 def metin_ve_anahtar_kelime_uret(kanal_no):
     if kanal_no == "1":
-        prompt = """Write a gripping, mysterious dark psychology fact or mind-blowing historical secret for a YouTube Short in English (35-45 seconds, around 75-90 words). 
+        prompt = """Write a gripping, mysterious dark psychology fact or mind-blowing historical secret for a YouTube Short in English (35-45 seconds, around 75-90 words).
         Start with a strong hook that stops viewers from scrolling. Write ONLY the plain spoken script, no emojis, no stage directions.
         At the very bottom, add two lines:
         BASLIK: (A catchy 5-word English title with 3 viral hashtags)
         ARAMA: (A 2-word English search query for Pixabay dark/atmospheric background video, e.g., dark rain, night city, foggy forest)"""
     else:
-        prompt = """Write a fast-paced, engaging 'Would You Rather' dilemma or a mind-blowing car/tech/gaming fact for a YouTube Short in English (30-40 seconds, around 65-80 words) that forces viewers to comment. 
+        prompt = """Write a fast-paced, engaging 'Would You Rather' dilemma or a mind-blowing car/tech/gaming fact for a YouTube Short in English (30-40 seconds, around 65-80 words) that forces viewers to comment.
         Write ONLY the plain spoken script, no emojis, no stage directions.
         At the very bottom, add two lines:
         BASLIK: (A catchy 5-word English title with 3 viral hashtags)
@@ -59,7 +59,7 @@ def pixabay_video_indir(arama_kelimesi):
 
     secilen = random.choice(videolar)
     video_linki = secilen["videos"]["medium"]["url"]
-    
+
     video_icerik = requests.get(video_linki).content
     with open("arka_plan.mp4", "wb") as f:
         f.write(video_icerik)
@@ -98,4 +98,26 @@ def youtube_yukle(kanal_no, baslik, aciklama):
     youtube = build("youtube", "v3", credentials=creds)
 
     body = {
-        "snippet":
+        "snippet": {
+            "title": baslik,
+            "description": f"{aciklama}\n\n#shorts #facts #viral #mindblowing",
+            "categoryId": "22"
+        },
+        "status": {
+            "privacyStatus": "public",
+            "selfDeclaredMadeForKids": False
+        }
+    }
+    media = MediaFileUpload("cikti.mp4", chunksize=-1, resumable=True)
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = request.execute()
+    print(f"Video uploaded for Channel {kanal_no}! Video ID: {response['id']}")
+
+if __name__ == "__main__":
+    konusma, baslik, arama = metin_ve_anahtar_kelime_uret(KANAL)
+    pixabay_video_indir(arama)
+    asyncio.run(ses_olustur(konusma, KANAL))
+    video_birlestir()
+    youtube_yukle(KANAL, baslik, konusma)
+
+# KOD_BITTI
