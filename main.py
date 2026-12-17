@@ -32,7 +32,7 @@ def metin_ve_anahtar_kelime_uret(kanal_no):
         ARAMA: (A 2-word English search query for Pixabay dynamic background video, e.g., sports car, neon abstract, ocean waves)"""
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
     )
     metin = response.text.strip()
