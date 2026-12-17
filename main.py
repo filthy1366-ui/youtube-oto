@@ -1,4 +1,5 @@
 import os
+import time
 import random
 import asyncio
 import subprocess
@@ -31,10 +32,23 @@ def metin_ve_anahtar_kelime_uret(kanal_no):
         BASLIK: (A catchy 5-word English title with 3 viral hashtags)
         ARAMA: (A 2-word English search query for Pixabay dynamic background video, e.g., sports car, neon abstract, ocean waves)"""
 
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-    )
+    modeller = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite"]
+    response = None
+    for deneme in range(6):
+        secilen_model = modeller[deneme % len(modeller)]
+        try:
+            response = client.models.generate_content(
+                model=secilen_model,
+                contents=prompt,
+            )
+            break
+        except Exception as e:
+            print(f"Deneme {deneme+1} ({secilen_model}) yoğun, bekleniyor: {e}")
+            time.sleep(8)
+
+    if response is None:
+        raise RuntimeError("Tüm Gemini modelleri geçici olarak yoğun.")
+
     metin = response.text.strip()
     konusma = metin.split("BASLIK:")[0].strip()
     baslik = "Did You Know This? #shorts #facts"
