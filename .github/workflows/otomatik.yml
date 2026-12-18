@@ -30,7 +30,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install google-genai edge-tts requests google-api-python-client google-auth-oauthlib
 
-      - name: Videoyu üret ve YouTube'a yükle
+      - name: Videoyu üret ve YouTube + Dailymotion'a yükle
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -38,6 +38,10 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT1_REFRESH_TOKEN: ${{ secrets.YT1_REFRESH_TOKEN }}
           YT2_REFRESH_TOKEN: ${{ secrets.YT2_REFRESH_TOKEN }}
+          DM_API_KEY: ${{ secrets.DM_API_KEY }}
+          DM_API_SECRET: ${{ secrets.DM_API_SECRET }}
+          DM_USERNAME: ${{ secrets.DM_USERNAME }}
+          DM_PASSWORD: ${{ secrets.DM_PASSWORD }}
           HEDEF_KANAL: ${{ matrix.kanal }}
         run: python main.py
 
