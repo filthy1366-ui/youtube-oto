@@ -95,7 +95,7 @@ def generate_script():
     - "left" is the other person (gray bubble), "right" is the main character (blue bubble).
     - left_gender and right_gender must be "male" or "female" (different from each other).
     """
-    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
     for model_name in models:
         for attempt in range(3):
             try:
