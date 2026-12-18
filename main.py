@@ -342,6 +342,87 @@ def youtube_yukle(kanal_no, baslik, aciklama, etiketler, yorum_metni):
     except Exception as e:
         print(f"Yorum adımı atlandı: {e}")
 
+def dailymotion_yukle(kanal_no, baslik, aciklama, etiketler):
+    api_key = os.environ.get("DM_API_KEY")
+    api_secret = os.environ.get("DM_API_SECRET")
+    username = os.environ.get("DM_USERNAME")
+    password = os.environ.get("DM_PASSWORD")
+
+    if not all([api_key, api_secret, username, password]):
+        print("Dailymotion Secrets eksik, bu adım atlandı.")
+        return
+
+    try:
+        # 1. Access Token al
+        token_res = requests.post(
+            "https://api.dailymotion.com/oauth/token",
+            data={
+                "grant_type": "password",
+                "client_id": api_key,
+                "client_secret": api_secret,
+                "username": username,
+                "password": password,
+                "scope": "manage_videos",
+            },
+            timeout=30,
+        ).json()
+
+        access_token = token_res.get("access_token")
+        if not access_token:
+            print(f"Dailymotion Token Hatası: {token_res}")
+            return
+
+        headers = {"Authorization": f"Bearer {access_token}"}
+
+        # 2. Yükleme sunucusu URL'si iste
+        upload_res = requests.get(
+            "https://api.dailymotion.com/file/upload",
+            headers=headers,
+            timeout=30,
+        ).json()
+        upload_url = upload_res.get("upload_url")
+
+        # 3. cikti.mp4 dosyasını yükle
+        with open("cikti.mp4", "rb") as f:
+            file_res = requests.post(
+                upload_url,
+                files={"file": f},
+                timeout=600,
+            ).json()
+
+        file_url = file_res.get("url")
+        if not file_url:
+            print(f"Dailymotion Dosya Gönderim Hatası: {file_res}")
+            return
+
+        # 4. Başlıktaki #hashtag'leri temizleyip Dailymotion'da yayınla
+        temiz_baslik = re.sub(r"#\w+", "", baslik).strip() or "Mind-Blowing Fact"
+        kategori = "news" if kanal_no == "1" else "fun"
+
+        pub_res = requests.post(
+            "https://api.dailymotion.com/me/videos",
+            headers=headers,
+            data={
+                "url": file_url,
+                "title": temiz_baslik[:250],
+                "description": f"{aciklama}\n\nFollow for daily facts and stories!",
+                "tags": ",".join(etiketler[:10]),
+                "channel": kategori,
+                "published": "true",
+                "is_created_for_kids": "false",
+            },
+            timeout=60,
+        ).json()
+
+        dm_id = pub_res.get("id")
+        if dm_id:
+            print(f"Dailymotion'a başarıyla yüklendi! Video ID: {dm_id}")
+        else:
+            print(f"Dailymotion Yayınlama Hatası: {pub_res}")
+
+    except Exception as e:
+        print(f"Dailymotion yükleme adımı hata verdi (YouTube etkilemedi): {e}")
+
 if __name__ == "__main__":
     if not MANUEL_TEST:
         bekleme = random.randint(45, 600)
@@ -353,5 +434,6 @@ if __name__ == "__main__":
     asyncio.run(ses_ve_karaoke_altyazi_olustur(konusma, KANAL, banner))
     video_birlestir(KANAL)
     youtube_yukle(KANAL, baslik, konusma, etiketler, yorum)
+    dailymotion_yukle(KANAL, baslik, konusma, etiketler)
 
 # KOD_BITTI
