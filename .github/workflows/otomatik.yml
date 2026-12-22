@@ -9,26 +9,32 @@ on:
 permissions:
   contents: write
 
+# Önceki çalışma bitmeden yenisi başlamasın
+concurrency:
+  group: shorts-uretim
+  cancel-in-progress: false
+
 jobs:
   uretim:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         kanal: [1, 2]
     steps:
       - name: Depoyu indir
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Python kur
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
       - name: FFmpeg ve kütüphaneleri yükle
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install google-genai edge-tts requests google-api-python-client google-auth-oauthlib
+          pip install google-genai "edge-tts>=7.2,<8" requests google-api-python-client google-auth-oauthlib
 
       - name: Videoyu üret ve YouTube + Dailymotion'a yükle
         env:
@@ -46,13 +52,15 @@ jobs:
         run: python main.py
 
       - name: 60 gün uyku kuralını sıfırla
-        if: matrix.kanal == 1
+        # Video adımı hata verse bile çalışır
+        if: always() && matrix.kanal == 1
         run: |
           date -u > son_calisma.txt
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add son_calisma.txt
           git commit -m "Otomatik nabiz guncellemesi" || exit 0
+          git pull --rebase --autostash
           git push
 
 # YML_BITTI
