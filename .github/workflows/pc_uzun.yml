@@ -1,0 +1,83 @@
+name: PC Uzun Video Bot
+
+on:
+  schedule:
+    - cron: "0 14 * * 0,3"    # Çarşamba ve Pazar, TR 17:00
+    - cron: "30 15 * * 0,3"   # yedek
+  workflow_dispatch:
+    inputs:
+      zorla:
+        description: "Günü beklemeden uzun video yükle"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pc-shorts
+  cancel-in-progress: false
+
+jobs:
+  uzun:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}   # sırada beklediyse en güncel geçmişi al
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sistem paketleri
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core && break
+            sleep 30
+          done
+
+      - name: Python paketleri
+        # edge-tts bilerek sabitlenmedi: Microsoft protokolü değiştirince yeni sürüm gerekiyor
+        run: |
+          for i in 1 2 3; do
+            pip install -U edge-tts "pillow>=10,<14" "numpy<3" "requests<3" \
+              "google-api-python-client<3" "google-auth<3" google-auth-oauthlib && break
+            sleep 30
+          done
+
+      - name: Yedek ses (Piper)
+        continue-on-error: true
+        run: |
+          pip install piper-tts
+          mkdir -p voices && cd voices
+          python -m piper.download_voices tr_TR-dfki-medium
+
+      - name: Botu çalıştır
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_PC: ${{ secrets.YT_REFRESH_TOKEN_PC }}
+          ZORLA: ${{ inputs.zorla }}
+        run: python pc_uzun_bot.py
+
+      - name: Kayıtları kaydet (60 gün koruması)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          date -u >> heartbeat_pc.txt
+          tail -n 100 heartbeat_pc.txt > h.tmp && mv h.tmp heartbeat_pc.txt
+          touch rapor_pc.txt pc_gecmis.txt
+          for f in heartbeat_pc.txt rapor_pc.txt pc_gecmis.txt durum_pc.json havuz_pc.json; do
+            [ -f "$f" ] && git add -f "$f"
+          done
+          git commit -m "pc-uzun: kayıt [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash -X theirs && git push && exit 0
+            git rebase --abort || true
+            sleep $((i * 15))
+          done
+          exit 1
