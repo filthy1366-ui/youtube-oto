@@ -52,3 +52,30 @@ ome/runner/work/youtube-oto/youtube-oto/pc_shorts_bot.py", line 797, in calistir
     raise exceptions.RefreshError(
 google.auth.exceptions.RefreshError: ('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missing required parameter: refresh_token'})
 
+[2026-12-23 17:47:45] OAuth hata (1/4): ('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missing required parameter: refresh_token'})
+[2026-12-23 17:47:56] OAuth hata (2/4): ('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missing required parameter: refresh_token'})
+[2026-12-23 17:48:18] OAuth hata (3/4): ('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missing required parameter: refresh_token'})
+[2026-12-23 17:49:00] OAuth hata (4/4): ('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missing required parameter: refresh_token'})
+[2026-12-23 17:49:00] UZUN BAŞARISIZ:
+e/runner/work/youtube-oto/youtube-oto/pc_uzun_bot.py", line 290, in calistir
+    yt = b.youtube()
+         ^^^^^^^^^^^
+  File "/home/runner/work/youtube-oto/youtube-oto/pc_shorts_bot.py", line 675, in youtube
+    tekrar(lambda: c.refresh(Request()), "OAuth")
+  File "/home/runner/work/youtube-oto/youtube-oto/pc_shorts_bot.py", line 133, in tekrar
+    return fn()
+           ^^^^
+  File "/home/runner/work/youtube-oto/youtube-oto/pc_shorts_bot.py", line 675, in <lambda>
+    tekrar(lambda: c.refresh(Request()), "OAuth")
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google/auth/credentials.py", line 568, in refresh
+    self._perform_refresh_token(request)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google/oauth2/credentials.py", line 435, in _perform_refresh_token
+    ) = reauth.refresh_grant(
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google/oauth2/reauth.py", line 367, in refresh_grant
+    _client._handle_error_response(response_data, retryable_error)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google/oauth2/_client.py", line 76, in _handle_error_response
+    raise exceptions.RefreshError(
+google.auth.exceptions.RefreshError: ('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missing required parameter: refresh_token'})
+
