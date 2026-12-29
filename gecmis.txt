@@ -17,3 +17,4 @@ Carroll A. Deering
 Flannan Isles Lighthouse
 Percy Fawcett
 Beale ciphers
+Ludwig Leichhardt
